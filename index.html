@@ -11,6 +11,22 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Weihnachtlicher Willkommensgruß -->
+  <div class="christmas-welcome" id="christmas-welcome" role="dialog" aria-modal="true" aria-labelledby="christmas-title" aria-describedby="christmas-description">
+    <div class="christmas-snow" aria-hidden="true"></div>
+    <div class="christmas-card">
+      <div class="christmas-photo"><img src="Weihnachten.PNG" alt="Unser gemeinsam geschmückter Weihnachtsbaum mit bunten Kugeln und selbst gestalteter Dekoration"></div>
+      <div class="christmas-copy">
+        <span class="christmas-eyebrow">✿ Talente teilen · Adventszeit</span>
+        <h2 id="christmas-title">Eine schöne Adventszeit <em>& frohe Weihnachten!</em></h2>
+        <p id="christmas-description">Unser Weihnachtsbaum ist bei mehreren gemeinsamen Treffen Stück für Stück entstanden und wurde mit viel Kreativität geschmückt. Ein kleines Zeichen dafür, wie schön es ist, Talente und Zeit miteinander zu teilen.</p>
+        <p class="christmas-wish">Wir wünschen allen eine gemütliche Adventszeit, frohe Weihnachten und viele schöne Begegnungen!</p>
+        <button class="christmas-close" id="christmas-close" type="button">Zur Webseite <span aria-hidden="true">→</span></button>
+        <span class="christmas-countdown" id="christmas-countdown" aria-live="off">Schließt automatisch in 10 Sekunden</span>
+      </div>
+    </div>
+  </div>
+
 
   <!-- ================= HEADER ================= -->
   <header class="header">
@@ -460,5 +476,45 @@
       restart();
     });
   </script>
+    <script>
+      (() => {
+        const welcome = document.getElementById('christmas-welcome');
+        const close = document.getElementById('christmas-close');
+        const countdown = document.getElementById('christmas-countdown');
+        const previousFocus = document.activeElement;
+        let seconds = 10;
+        let timer;
+        document.body.classList.add('christmas-open');
+        const snow = welcome.querySelector('.christmas-snow');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          for (let i = 0; i < 26; i++) {
+            const flake = document.createElement('span');
+            flake.className = 'christmas-flake';
+            flake.style.setProperty('--x', ((i * 37.7) % 100) + '%');
+            flake.style.setProperty('--delay', (-i * 1.7) + 's');
+            flake.style.setProperty('--duration', (15 + (i % 8) * 2) + 's');
+            flake.style.setProperty('--size', (2 + (i % 4) * 1.3) + 'px');
+            snow.appendChild(flake);
+          }
+        }
+        function dismiss() {
+          clearInterval(timer);
+          welcome.classList.add('is-closing');
+          document.body.classList.remove('christmas-open');
+          setTimeout(() => { welcome.remove(); if (previousFocus && previousFocus.focus) previousFocus.focus(); }, 450);
+        }
+        close.addEventListener('click', dismiss);
+        welcome.addEventListener('keydown', e => {
+          if (e.key === 'Escape') dismiss();
+          if (e.key === 'Tab') { e.preventDefault(); close.focus(); }
+        });
+        close.focus();
+        timer = setInterval(() => {
+          seconds--;
+          if (seconds <= 0) dismiss();
+          else countdown.textContent = `Schließt automatisch in ${seconds} Sekunden`;
+        }, 1000);
+      })();
+    </script>
 </body>
 </html>
